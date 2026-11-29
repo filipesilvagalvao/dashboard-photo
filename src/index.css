@@ -1,0 +1,35 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* Cores principais */
+  --color-primary: #292B32;
+  --color-secondary: #858B9B;
+  --color-accent: #D9B58B;
+
+  /* Fundos */
+  --color-background: #FAF8F5;
+  --color-surface: #E9E8EB;
+
+  /* Cores complementares */
+  --color-success: #C6D2AE;
+  --color-danger: #E9B0A5;
+  --color-info: #C5B8E8;
+
+  /* Textos */
+  --color-text: #292B32;
+  --color-text-muted: #858B9B;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f4f6;
+}
+
+.main-container {
+  display: flex;
+  min-height: 100vh;
+}
