@@ -1,0 +1,59 @@
+
+.grid {
+    column-count: 5;
+    column-gap: 10px;
+}
+
+@media (max-width: 1290px) {
+    .grid {
+        column-count: 4;
+    }
+}
+
+@media (max-width: 1000px) {
+    .grid {
+        column-count: 3;
+    }
+}
+
+@media (max-width: 666px) {
+    .grid {
+        column-count: 2;
+    }
+}
+
+.grid a {
+    break-inside: avoid;
+    display: block;
+}
+
+.gallery__img {
+    width: 100%;
+    display: block;
+    padding: 5px 0;
+    border-radius: 20px;
+    transition: transform 0.3s;
+    animation: galleryFadeIn 0.5s ease-out backwards;
+}
+
+.gallery__img:hover {
+    filter: opacity(0.9);
+    transform: scale(1.01);
+}
+
+@keyframes galleryFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery__img {
+        animation: none;
+    }
+}

@@ -1,0 +1,8 @@
+.galery{
+    width:calc(100vw - 250px);
+}
+
+.galery__container{
+    gap: 20px;
+    padding: 20px;
+}

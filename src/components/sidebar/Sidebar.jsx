@@ -11,7 +11,7 @@ function Sidebar() {
             <nav className={styles.sidebar__nav}>
                 <Link to="/" >Visão geral</Link>
                 <Link to="/galeria-de-fotos">Galeria de fotos</Link>
-                <Link to="/categorias">Categorias</Link>
+                <Link to="/adicionar-ensaio">Adicionar Ensaio</Link>
             </nav>
 
             <div className={styles.sidebar__footer}>
