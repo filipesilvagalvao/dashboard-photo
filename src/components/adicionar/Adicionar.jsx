@@ -1,27 +1,39 @@
 import styles from "./Adicionar.module.css"
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function Adicionar() {
-  //State para armazenar o arquivo que logo será empacotado para ser enviado para o servidor
-  const [file, setFile] = useState(null);
-  //State para armazenar uma url temporária para exibir um preview de uma imagem selecionada
-  const [preview, setPreview] = useState(null);
+  //State para armazenar os arquivos que logo será empacotado para ser enviado para o servidor
+  const [photos, setPhotos] = useState([]);
 
-  const handleSubmit = (event) => {
+  //State para armazenar urls temporárias para exibir um preview de imagens selecionadas
+  const [previews, setPreviews] = useState([]);
 
-    event.preventDefault();
+  const handleImages = (event) => {
 
-    const selectedFile = event.target.files[0] || null;
+    const selectedFile = Array.from(event.target.files);
 
-    if (!selectedFile) return;
+    if (!selectedFile.length) return;
 
-    setFile(selectedFile)
+    setPhotos((prevPhotos) => [
+      ...prevPhotos,
+      ...selectedFile
+    ])
 
-    //O trecho abaixo gera uma imagemUrl e coloca no state preview
-    const imageURL = URL.createObjectURL(selectedFile);
-    setPreview(imageURL);
+    event.target.value = "";
 
   }
+
+  useEffect(() => {
+    const urls = photos.map((photo) =>
+      URL.createObjectURL(photo)
+    );
+
+    setPreviews(urls);
+
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [photos]);
 
   return (
     <section className={styles.add}>
@@ -29,12 +41,12 @@ function Adicionar() {
 
       <form className={styles.add__form}>
 
-        <div>
+        <div className={styles.add__name}>
           <label htmlFor="name">Nome do ensaio</label>
           <input type="text" name="name" id="name" />
         </div>
 
-        <div>
+        <div className={styles.add__category}>
           <label htmlFor="categoria">Categoria:</label>
 
           <select id="categoria" name="categoria">
@@ -47,21 +59,27 @@ function Adicionar() {
         </div>
 
         <div className={styles.add__images}>
+
           <input
             type="file"
             accept="image/png, image/jpeg, image/webp"
-            onChange={handleSubmit}
+            multiple
+            onChange={handleImages}
           />
-          {preview && (
-            <img
-              src={preview}
-              alt="Prévia da image"
-              style={{ maxWidth: "250px", display: "block", marginTop: "12px" }}
-            />
-          )}
+
+          <div className={styles.add__previews}>
+            {previews.map((url, index) => (
+              <div className={styles.add__preview} key={url}>
+                <img
+                  src={url}
+                  alt={`Fotografia ${index + 1}`}
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
-        <button type="submit">Enviar</button>
+        <button type="submit" className={styles.add__send}>Enviar</button>
 
       </form>
 
