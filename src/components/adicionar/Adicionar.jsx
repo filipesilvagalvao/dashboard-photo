@@ -1,6 +1,10 @@
 import styles from "./Adicionar.module.css"
 import { useEffect, useState } from "react";
 
+const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+
+const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
 function Adicionar() {
   //State para armazenar os arquivos que logo será empacotado para ser enviado para o servidor
   const [photos, setPhotos] = useState([]);
@@ -23,6 +27,61 @@ function Adicionar() {
 
   }
 
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    const form = event.target;
+
+    const nome = form.elements.name.value;
+    const categoria = form.elements.categoria.value;
+
+    try {
+      // 1. Enviar as imagens para o Cloudinary
+
+      const uploadedImages = await Promise.all(
+        photos.map(async (photo) => {
+          const imageData = new FormData();
+
+          imageData.append("file", photo);
+          imageData.append("upload_preset", uploadPreset);
+
+          const response = await fetch(
+            `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+            {
+              method: "POST",
+              body: imageData
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Erro ao enviar imagem.");
+          }
+
+          const data = await response.json();
+
+          return data.secure_url;
+        })
+      );
+
+      // 2. Montar os dados do ensaio
+
+      const ensaio = {
+        nome,
+        categoria,
+        fotos: uploadedImages
+      };
+
+      // 3. Exibir os dados no console
+
+      console.log(ensaio);
+
+    } catch (error) {
+      console.error("Erro:", error);
+    }
+  };
+
+
   useEffect(() => {
     const urls = photos.map((photo) =>
       URL.createObjectURL(photo)
@@ -36,7 +95,7 @@ function Adicionar() {
   }, [photos]);
 
   return (
-    <section className={styles.add}>
+    <section className={styles.add} onSubmit={handleSubmit}>
       <h1>Adicionar Ensaio</h1>
 
       <form className={styles.add__form}>
