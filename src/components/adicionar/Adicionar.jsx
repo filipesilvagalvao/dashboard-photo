@@ -5,6 +5,16 @@ const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 
 const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
+/*
+11/12/2026
+
+-Precisa adicionar o campo de descrição no formulário
+-Ao fazer o upload das imagens é preciso algo visual para identificar que as imagens estão sendo
+enviadas, caso der certo exibe uma mensagem de ok, caso der errado exibir uma mensagem de erro.
+-É preciso que os campos sejam limpos assim que as imagens forem enviadas
+-É preciso implementar a remoção de imagens no preview
+*/
+
 function Adicionar() {
   //State para armazenar os arquivos que logo será empacotado para ser enviado para o servidor
   const [photos, setPhotos] = useState([]);
