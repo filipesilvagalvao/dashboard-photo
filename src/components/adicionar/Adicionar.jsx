@@ -1,3 +1,4 @@
+import Notification from "../notification/Notification";
 import styles from "./Adicionar.module.css"
 import { useEffect, useState } from "react";
 
@@ -6,13 +7,8 @@ const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
 /*
-11/12/2026
-
--Precisa adicionar o campo de descrição no formulário
--Ao fazer o upload das imagens é preciso algo visual para identificar que as imagens estão sendo
-enviadas, caso der certo exibe uma mensagem de ok, caso der errado exibir uma mensagem de erro.
--É preciso que os campos sejam limpos assim que as imagens forem enviadas
--É preciso implementar a remoção de imagens no preview
+13/12/2026
+-Analisar o código, estudá-lo e anotar sobre
 */
 
 function Adicionar() {
@@ -21,6 +17,9 @@ function Adicionar() {
 
   //State para armazenar urls temporárias para exibir um preview de imagens selecionadas
   const [previews, setPreviews] = useState([]);
+
+  //State para colocar o estado do processo de envio
+  const [notification, setNotification] = useState(null);
 
   const handleImages = (event) => {
 
@@ -37,6 +36,11 @@ function Adicionar() {
 
   }
 
+  const handleRemoveImage = (index) => {
+    setPhotos((prevPhotos) =>
+      prevPhotos.filter((_, i) => i !== index)
+    );
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -44,9 +48,16 @@ function Adicionar() {
     const form = event.target;
 
     const nome = form.elements.name.value;
+    const descricao = form.elements.description.value;
     const categoria = form.elements.categoria.value;
 
     try {
+
+      setNotification({
+        type: "loading",
+        message: "Enviando imagens, aguarde..."
+      });
+
       // 1. Enviar as imagens para o Cloudinary
 
       const uploadedImages = await Promise.all(
@@ -78,6 +89,7 @@ function Adicionar() {
 
       const ensaio = {
         nome,
+        descricao,
         categoria,
         fotos: uploadedImages
       };
@@ -86,8 +98,23 @@ function Adicionar() {
 
       console.log(ensaio);
 
+      // 4. Limpar formulário após sucesso
+
+      form.reset();
+      setPhotos([]);
+
+      setNotification({
+        type: "success",
+        message: "Ensaio enviado com sucesso!"
+      });
+
     } catch (error) {
       console.error("Erro:", error);
+
+      setNotification({
+        type: "error",
+        message: "Erro ao enviar as imagens. Tente novamente."
+      });
     }
   };
 
@@ -109,16 +136,32 @@ function Adicionar() {
       <h1>Adicionar Ensaio</h1>
 
       <form className={styles.add__form}>
+        {notification && (
+          <Notification
+            type={notification.type}
+            message={notification.message}
+          />
+        )}
 
         <div className={styles.add__name}>
           <label htmlFor="name">Nome do ensaio</label>
-          <input type="text" name="name" id="name" />
+          <input type="text" name="name" id="name" required />
+        </div>
+
+        <div className={styles.add__description}>
+          <textarea
+            name="description"
+            id="description"
+            rows={5}
+            placeholder="Digite algo sobre o ensaio..."
+            required
+          />
         </div>
 
         <div className={styles.add__category}>
           <label htmlFor="categoria">Categoria:</label>
 
-          <select id="categoria" name="categoria">
+          <select id="categoria" name="categoria" required>
             <option value="">Selecione uma categoria</option>
             <option value="feminino">Feminino</option>
             <option value="masculino">Masculino</option>
@@ -139,10 +182,21 @@ function Adicionar() {
           <div className={styles.add__previews}>
             {previews.map((url, index) => (
               <div className={styles.add__preview} key={url}>
+
                 <img
                   src={url}
                   alt={`Fotografia ${index + 1}`}
                 />
+
+                <button
+                  type="button"
+                  onClick={() => handleRemoveImage(index)}
+                  className={styles.add__remove}
+                  aria-label={`Remover fotografia ${index + 1}`}
+                >
+                  ×
+                </button>
+
               </div>
             ))}
           </div>
@@ -151,8 +205,6 @@ function Adicionar() {
         <button type="submit" className={styles.add__send}>Enviar</button>
 
       </form>
-
-
     </section>
   )
 }
